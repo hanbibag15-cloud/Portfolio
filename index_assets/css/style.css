@@ -24,7 +24,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-copy { animation: portfolio-enter .65s cubic-bezier(.22,1,.36,1) both; }
-  .orbit { animation: portfolio-enter .75s .12s cubic-bezier(.22,1,.36,1) both; }
+  /* Orbit entrance is handled by the chart-fill animation below. */
   .motion-pending { opacity: 0; transform: translateY(16px); }
   .motion-pending.motion-visible {
     animation: portfolio-enter .65s cubic-bezier(.22,1,.36,1) both;
@@ -36,4 +36,41 @@
   .hero-copy,.orbit,.motion-pending,.motion-pending.motion-visible { opacity:1; transform:none; animation:none; }
   .buttons a,.mockup img { transition:none; }
   .buttons a:hover,.mockup:hover .front { transform:none; }
+}
+
+/* Hero orbit — clockwise donut chart reveal, preserving the final artwork. */
+@property --portfolio-orbit-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+@keyframes portfolio-orbit-fill {
+  from { --portfolio-orbit-sweep: 0deg; }
+  to { --portfolio-orbit-sweep: 360deg; }
+}
+@keyframes portfolio-orbit-accent {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.orbit { background-image: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit::before, .orbit::after, .orbit-hub {
+    animation: portfolio-orbit-accent .4s .04s ease-out both;
+  }
+  .orbit-dot, .orbit-star, .orbit-cross, .orbit-disc::after {
+    animation: portfolio-orbit-accent .35s .95s ease-out both;
+  }
+  @supports (background: conic-gradient(red 0deg min(90deg, 45deg), transparent 45deg 360deg)) {
+    .orbit-disc {
+      --portfolio-orbit-sweep: 360deg;
+      background: conic-gradient(
+        from 0deg,
+        #b7c9ef 0deg min(90deg, var(--portfolio-orbit-sweep)),
+        #3156b0 min(90deg, var(--portfolio-orbit-sweep)) min(180deg, var(--portfolio-orbit-sweep)),
+        #5c86e8 min(180deg, var(--portfolio-orbit-sweep)) var(--portfolio-orbit-sweep),
+        transparent var(--portfolio-orbit-sweep) 360deg
+      );
+      animation: portfolio-orbit-fill 1.2s .12s cubic-bezier(.25,.1,.25,1) both;
+    }
+  }
 }
