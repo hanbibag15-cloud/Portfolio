@@ -82,8 +82,8 @@
     to { clip-path: inset(0); transform: translateY(0); }
   }
   @keyframes editorial-photo {
-    from { clip-path: circle(0% at 50% 50%); }
-    to { clip-path: circle(71% at 50% 50%); }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
   @keyframes editorial-rule {
     from { transform: scaleX(0); }
@@ -130,4 +130,55 @@
   .editorial-visible.editorial-connector {
     animation: portfolio-orbit-accent .4s .15s ease-out both;
   }
+}
+
+/* Profile ring and floating accents */
+@keyframes portfolio-accent-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The image fades in without scaling or changing its circular crop. */
+  .editorial-visible.editorial-photo .portrait-photo {
+    animation: editorial-photo .85s .08s ease-out both;
+  }
+
+  /* Reveal the existing thin border from 12 o'clock, clockwise. */
+  @supports (mask-image: conic-gradient(#000 0deg, transparent 360deg)) {
+    .editorial-visible.editorial-photo::before {
+      --portfolio-orbit-sweep: 360deg;
+      mask-image: conic-gradient(from 0deg, #000 0deg var(--portfolio-orbit-sweep), transparent var(--portfolio-orbit-sweep) 360deg);
+      animation: portfolio-orbit-fill 1.2s .12s cubic-bezier(.25,.1,.25,1) both;
+    }
+  }
+
+  /* Independent accents drift gently; dots attached to the S-curve stay fixed. */
+  .orbit-dot, .orbit-disc::after, .orbit-star {
+    animation: portfolio-orbit-accent .35s .95s ease-out both,
+               portfolio-accent-float 4s 1.3s ease-in-out infinite;
+  }
+  .orbit-disc::after {
+    animation-duration: .35s, 4.6s;
+    animation-delay: .95s, 1.5s;
+  }
+  .orbit-star {
+    animation-duration: .35s, 4.8s;
+    animation-delay: .95s, 1.65s;
+  }
+  .editorial-visible.editorial-photo::after,
+  .editorial-visible.editorial-photo .star {
+    animation: portfolio-orbit-accent .35s .75s ease-out both,
+               portfolio-accent-float 4.5s 1.1s ease-in-out infinite;
+  }
+  .editorial-visible.editorial-photo .star {
+    animation-duration: .35s, 5s;
+    animation-delay: .75s, 1.4s;
+  }
+  .work-star, .contact-star {
+    animation: portfolio-accent-float 4.8s ease-in-out infinite;
+  }
+  .contact-star { animation-delay: -.9s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portrait::before { mask-image: none; }
 }
