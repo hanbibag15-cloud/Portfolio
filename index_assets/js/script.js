@@ -4,31 +4,51 @@
   const flow = document.querySelector('.flow');
   const curve = flow?.querySelector('.continuous-curve');
   const path = curve?.querySelector('path');
-  let scheduled = false;
+  let frameId = null;
+  let lastTime = null;
   let progress = 0;
+  let target = 0;
   const clamp = n => Math.max(0, Math.min(1, n));
-  function drawLine() {
-    scheduled = false;
-    if (!path || !curve) return;
+  // Time-based damping and a speed limit prevent wheel-scroll jumps.
+  const smoothing = 0.32;
+  const maxSpeed = 0.65;
+  function readTarget() {
+    if (!curve) return 0;
     const rect = curve.getBoundingClientRect();
-    // Draw to the current reading position, retaining a continuous path.
-    const target = clamp((window.innerHeight * .80 - rect.top) / Math.max(rect.height, 1));
-    progress = target;
+    const height = window.innerHeight;
+    if (rect.bottom <= height + 2) return 1;
+    return clamp((height * .80 - rect.top) / Math.max(rect.height, 1));
+  }
+  function paintLine() {
     path.style.strokeDashoffset = String(1 - progress);
     curve.querySelectorAll('circle').forEach((dot, index) => {
       dot.style.opacity = String(clamp((progress - (index === 0 ? .12 : .94)) * 30));
     });
   }
+  function drawLine(now) {
+    frameId = null;
+    if (reduced.matches || !path || !curve) { lastTime = null; return; }
+    const dt = lastTime === null ? 1 / 60 : Math.min((now - lastTime) / 1000, .05);
+    lastTime = now;
+    const distance = target - progress;
+    const eased = distance * (1 - Math.exp(-dt / smoothing));
+    const step = Math.sign(distance) * Math.min(Math.abs(eased), maxSpeed * dt);
+    progress = clamp(progress + step);
+    if (Math.abs(target - progress) < .0003) progress = target;
+    paintLine();
+    if (progress !== target) frameId = requestAnimationFrame(drawLine);
+    else lastTime = null;
+  }
   function queueDraw() {
-    if (!scheduled) {
-      scheduled = true;
-      requestAnimationFrame(drawLine);
-    }
+    if (reduced.matches || !path || !curve) return;
+    target = readTarget();
+    if (frameId === null) frameId = requestAnimationFrame(drawLine);
   }
   if (path) {
     path.setAttribute('pathLength', '1');
     path.style.strokeDasharray = '1 1';
-    drawLine();
+    paintLine();
+    queueDraw();
     window.addEventListener('scroll', queueDraw, { passive: true });
     window.addEventListener('resize', queueDraw, { passive: true });
     window.addEventListener('load', queueDraw, { once: true });
@@ -71,6 +91,10 @@
     document.querySelectorAll('.editorial-pending').forEach(el => el.classList.remove('editorial-pending', 'editorial-visible'));
     window.removeEventListener('scroll', queueDraw);
     window.removeEventListener('resize', queueDraw);
+    window.removeEventListener('load', queueDraw);
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+    lastTime = null;
     if (path) { path.style.removeProperty('stroke-dasharray'); path.style.removeProperty('stroke-dashoffset'); }
     curve?.querySelectorAll('circle').forEach(dot => dot.style.removeProperty('opacity'));
   });
