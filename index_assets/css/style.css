@@ -256,3 +256,64 @@
     animation-delay: -.8s;
   }
 }
+
+/* Hero orbit — sequential ring drawing and smooth color sweep */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .orbit {
+    --orbit-easing: cubic-bezier(.42, 0, .36, 1);
+  }
+
+  /* First the outer ring, then the inner ring. No simultaneous reveal. */
+  .hero .orbit::before {
+    animation: portfolio-orbit-accent .92s .10s var(--orbit-easing) both;
+  }
+  .hero .orbit::after {
+    animation: portfolio-orbit-accent .82s 1.08s var(--orbit-easing) both;
+  }
+  @supports (mask-image: conic-gradient(#000 0deg, transparent 360deg)) {
+    .hero .orbit::before,
+    .hero .orbit::after {
+      mask-image: conic-gradient(from 0deg,
+        #000 0deg var(--portfolio-orbit-sweep),
+        transparent var(--portfolio-orbit-sweep) 360deg);
+    }
+    .hero .orbit::before {
+      animation: portfolio-orbit-fill .92s .10s var(--orbit-easing) both;
+    }
+    .hero .orbit::after {
+      animation: portfolio-orbit-fill .82s 1.08s var(--orbit-easing) both;
+    }
+  }
+
+  /* A continuous clockwise sweep crosses all three original blue sectors
+     without stopping at their boundaries. The center stays circular. */
+  .hero .orbit-hub {
+    animation: portfolio-orbit-accent .26s 1.91s var(--orbit-easing) both;
+  }
+  .hero .orbit-disc {
+    animation: portfolio-orbit-accent 1.90s 1.98s var(--orbit-easing) both;
+  }
+  @supports (background: conic-gradient(red 0deg min(90deg, 45deg), transparent 45deg 360deg)) {
+    .hero .orbit-disc {
+      animation: portfolio-orbit-fill 1.90s 1.98s var(--orbit-easing) both;
+    }
+  }
+
+  /* Accents arrive at the end, then retain their independent floating loops. */
+  .hero .orbit-dot {
+    animation: portfolio-orbit-accent .50s 3.88s ease-in-out both,
+               portfolio-accent-float 4s 4.38s ease-in-out infinite;
+  }
+  .hero .orbit-disc::after {
+    animation: portfolio-orbit-accent .50s 3.96s ease-in-out both,
+               portfolio-accent-float 4.6s 4.46s ease-in-out infinite;
+  }
+  .hero .orbit-star {
+    animation: portfolio-orbit-accent .50s 4.04s ease-in-out both,
+               portfolio-accent-float 4.8s 4.54s ease-in-out infinite;
+  }
+  .hero .orbit-cross {
+    animation: portfolio-orbit-accent .50s 4.12s ease-in-out both,
+               portfolio-accent-float 5.2s 4.62s ease-in-out infinite;
+  }
+}
