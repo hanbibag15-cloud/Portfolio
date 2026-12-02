@@ -17,10 +17,8 @@
 .buttons a {
   transition: background-color .22s ease, color .22s ease, transform .22s ease;
 }
-.mockup img { transition: transform .3s ease; }
 @media (hover:hover) and (pointer:fine) {
   .buttons a:hover { transform: translateY(-2px); }
-  .mockup:hover .front { transform: translateY(-4px); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-copy { animation: portfolio-enter .65s cubic-bezier(.22,1,.36,1) both; }
@@ -34,8 +32,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-copy,.orbit,.motion-pending,.motion-pending.motion-visible { opacity:1; transform:none; animation:none; }
-  .buttons a,.mockup img { transition:none; }
-  .buttons a:hover,.mockup:hover .front { transform:none; }
+  .buttons a { transition:none; }
+  .buttons a:hover { transform:none; }
 }
 
 /* Hero orbit — clockwise donut chart reveal, preserving the final artwork. */
