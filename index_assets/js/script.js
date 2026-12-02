@@ -99,3 +99,81 @@
     curve?.querySelectorAll('circle').forEach(dot => dot.style.removeProperty('opacity'));
   });
 })();
+
+
+// Gentle wheel inertia for the portfolio page.
+(() => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let frame = null;
+  let previousTime = null;
+  let position = window.scrollY;
+  let target = position;
+  let lastWritten = position;
+  const damping = .145;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const maxScroll = () => Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight);
+
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previousTime = null;
+    position = target = lastWritten = window.scrollY;
+  }
+
+  function tick(now) {
+    frame = null;
+    if (reduced.matches || !finePointer.matches) { stop(); return; }
+    const dt = previousTime === null ? 1 / 60 : Math.min((now - previousTime) / 1000, .05);
+    previousTime = now;
+    target = clamp(target, 0, maxScroll());
+    position = clamp(position + (target - position) * (1 - Math.exp(-dt / damping)), 0, maxScroll());
+    const finished = Math.abs(target - position) < .5;
+    if (finished) position = target;
+    // Bypass CSS smooth scrolling: this loop provides its own easing.
+    window.scrollTo({ top: position, behavior: 'instant' });
+    lastWritten = window.scrollY;
+    if (finished) stop();
+    else frame = requestAnimationFrame(tick);
+  }
+
+  function nativeWheelTarget(node) {
+    for (let el = node instanceof Element ? node : null; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      if (el.matches('input, textarea, select, [contenteditable], iframe')) return true;
+      const overflow = getComputedStyle(el).overflowY;
+      if (/(auto|scroll|overlay)/.test(overflow) && el.scrollHeight > el.clientHeight + 1) return true;
+    }
+    return false;
+  }
+
+  window.addEventListener('wheel', event => {
+    if (reduced.matches || !finePointer.matches || event.defaultPrevented || !event.cancelable ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY ||
+        nativeWheelTarget(event.target)) { stop(); return; }
+    // Leave small high-precision trackpad gestures to native scrolling.
+    if (event.deltaMode === 0 && Math.abs(event.deltaY) < 40 && frame === null) return;
+    const max = maxScroll();
+    if (max <= 0) { stop(); return; }
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    const delta = clamp(event.deltaY * unit, -window.innerHeight, window.innerHeight);
+    if (frame === null) position = target = lastWritten = window.scrollY;
+    // Respond immediately to a direction change without retaining old momentum.
+    if (Math.sign(delta) !== Math.sign(target - position)) target = position;
+    target = clamp(target + delta, Math.max(0, position - window.innerHeight), Math.min(max, position + window.innerHeight));
+    event.preventDefault();
+    if (frame === null) frame = requestAnimationFrame(tick);
+  }, { passive: false });
+
+  // Keep native keyboard, scrollbar, touch and programmatic navigation intact.
+  window.addEventListener('scroll', () => {
+    if (frame !== null && Math.abs(window.scrollY - lastWritten) > 2) stop();
+  }, { passive: true });
+  window.addEventListener('pointerdown', stop, { passive: true });
+  window.addEventListener('touchstart', stop, { passive: true });
+  window.addEventListener('keydown', stop);
+  window.addEventListener('resize', stop, { passive: true });
+  window.addEventListener('pagehide', stop);
+  reduced.addEventListener('change', stop);
+  finePointer.addEventListener('change', stop);
+})();
