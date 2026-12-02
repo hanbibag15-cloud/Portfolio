@@ -74,3 +74,60 @@
     }
   }
 }
+
+/* Editorial reveals and scroll-linked line drawing */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes editorial-wipe {
+    from { clip-path: inset(0 0 100% 0); transform: translateY(12px); }
+    to { clip-path: inset(0); transform: translateY(0); }
+  }
+  @keyframes editorial-photo {
+    from { clip-path: circle(0% at 50% 50%); }
+    to { clip-path: circle(71% at 50% 50%); }
+  }
+  @keyframes editorial-rule {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  @keyframes editorial-card {
+    from { opacity: 0; translate: 0 28px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  .editorial-pending:not(.editorial-visible) { visibility: hidden; }
+  .editorial-pending:focus-within { visibility: visible; }
+  .editorial-visible.editorial-text {
+    animation: editorial-wipe .72s var(--reveal-delay,0ms) cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-photo .portrait-photo {
+    animation: editorial-photo .95s cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-photo::before {
+    animation: portfolio-orbit-accent .45s ease-out both;
+  }
+  .editorial-visible.editorial-photo::after,
+  .editorial-visible.editorial-photo .star {
+    animation: portfolio-orbit-accent .35s .65s ease-out both;
+  }
+  .editorial-visible.editorial-info > h3 {
+    animation: editorial-wipe .55s cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-info > :not(h3) {
+    animation: editorial-wipe .65s .12s cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-skill .bar > span {
+    transform-origin: left center;
+    animation: editorial-rule 1.05s var(--bar-delay,.2s) cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-stack .back-one {
+    animation: editorial-card .75s cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-stack .back-two {
+    animation: editorial-card .75s .12s cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-stack .front {
+    animation: editorial-card .8s .24s cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial-visible.editorial-connector {
+    animation: portfolio-orbit-accent .4s .15s ease-out both;
+  }
+}
